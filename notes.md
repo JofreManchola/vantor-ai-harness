@@ -8,7 +8,8 @@ Talk title: ¿y si la IA pudiera verla tierra, más allá del Prompt? Arquitectu
 ## Goals:
 
 - Cómo usar Vantor con IA
-- Usar el Vantor API
+- Usar el Vantor API o Vantor Hub (no sé cuál es la diferencia)
+- Entender la difernecia entre Vantor API y Vantor Hub
 - Mostrar un Harness que permita desarrollar una app web GIS sencilla
 - Desarrollar un visor GIS con IA
 
@@ -28,6 +29,8 @@ Jofre Manchola es Ingeniero Electrónico de la Universidad Distrital Francisco J
 - Necesito a un experto en Vantor
 - Necesito a un experto en Maxar
 - Necesito entender cómo funciona el API de Vantor
+- Necesito entender cómo funciona el Vantor hub
+- Necesito entender la diferencia entre el API de Vantor y el Vantor hub
 - Necesito expertor en arquitectura y diseño de harness, arquitectura y diseño en ingeniería de software, experto en arquitectura y diseño de aplicaciones GIS y específicamente con Vantor/Maxar, experto en UX/UI
 - Necesito crear un harness para Vantor
 - Necesito crear una aplicación web GIS que aproveche las capacidades de Maxar. Esta app tiene que ser desarrollada por el harness
