@@ -40,13 +40,13 @@ Jofre Manchola es Ingeniero Electrónico de la Universidad Distrital Francisco J
 - Necesito construir el harness con las capacidades necesarias para soportar todas las tareas
 - Características del harness:
   - He usado SDD y me ha dado buen resultado, pero puedes sugerir algo mejor
-  - Mecanismo de validación para confirmar que una tarea está completa. Recientemente he escuchado los términos "Cross-Provider Verified Development (CPVD)" y "Cross-provider debate (CPD)" puedes analizar esos o proponer alguna otra estrategia
+  - Mecanismo de validación para confirmar que una tarea está completa. Recientemente he escuchado los términos "Cross-Provider Verified Development (CPVD)", "Cross-provider debate (CPD)" y "multi-model cross-checking" puedes analizar esos o proponer alguna otra estrategia
   - Medición de consumo de tokens
   - Estrategia para reducir el costo de tokens manteniendo la calidad del outcome
   - Recientemente he escuchado sobre el uso de OpenCode models para reducir el costo de tokens, puedes considerarlo pero no es obligatorio
   - Mecanismo de documentación
   - Mecanismo de despliegue
-  - El harness debe ser auto-contenido, es decir, no debe depender de ningún servicio externo
+  - El harness debe ser auto-contenido, es decir, no debe depender de ningún servicio externo. La app GIS sí puede depender de servicios externos como Maxar, Vantor, etc.
   - El harness debe ser fácil de usar y entender
   - El harness debe ser escalable
   - El harness debe ser mantenible
