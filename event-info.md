@@ -1,7 +1,7 @@
 # Evento: Codefest Ad Astra 2026
 
 > Información recopilada de https://sistemas.uniandes.edu.co/codefest/2026/ y de búsquedas web sobre
-> ediciones anteriores. Última actualización: 2026-09-09.
+> ediciones anteriores. Última actualización: 2026-09-10.
 
 ## Qué es
 
@@ -116,20 +116,17 @@ para el reto.
       18:00-19:00), duración de bloque de 1h (probablemente ~40-45 min de charla + preguntas, a
       confirmar con el organizador el desglose exacto dentro del bloque).
 - [x] **Mecánica de la plataforma virtual**: la sesión en vivo es por **Zoom** (tengo el link de
-      acceso). Las grabaciones de Zoom de cada día (juntando las dos charlas de ese día) se suben
-      después a YouTube:
+      acceso). Las charlas se **transmiten en vivo y además quedan grabadas** para verlas después; las
+      grabaciones de cada día (juntando las dos charlas de ese día) se suben a YouTube:
       - Día 1 (7 sep, Zabala + Llerena/Buitrago): https://www.youtube.com/watch?v=Sm8laSap9Z0
       - Día 2 (8 sep, Hurtado/Calderón + Pérez): https://www.youtube.com/watch?v=1hCMyJaTd7E
       - Día 3 (9 sep, Manrique + Neira): https://www.youtube.com/watch?v=HA5B18F46VE
-      Es decir "Día N" = día calendario del ciclo (no charla individual), y el video aparece **después**
-      de que pasa el día, no en vivo. Mi charla es del **día 5** del ciclo (viernes 11 sep, junto con
-      la de Raúl Silva) — su grabación conjunta debería subirse a YouTube después del viernes,
-      siguiendo el mismo patrón.
-- [ ] **Sin confirmar**: si el Zoom del viernes 11 *también* se transmite en simultáneo por YouTube
-      Live (como sugeriría el patrón de "Día 1/2/3" ya publicados) o si YouTube solo recibe la
-      grabación subida al final. Para efectos prácticos de tu charla no cambia mucho (la gente entra
-      por Zoom), pero sí importa para saber si hay audiencia adicional viendo en vivo por YouTube y si
-      debes cuidar algo adicional pensando en esa audiencia paralela.
+      - Día 4 (10 sep, Acosta + Escobar): https://www.youtube.com/watch?v=jf2-G--7ouc
+      Es decir "Día N" = día calendario del ciclo (no charla individual). Mi charla es del **día 5** del
+      ciclo (viernes 11 sep, junto con la de Raúl Silva) — como el Zoom se transmite en vivo, es
+      esperable que también haya audiencia viéndola en tiempo real por YouTube (no solo grabación
+      posterior), y su grabación conjunta debería subirse después del viernes, siguiendo el mismo
+      patrón que los días 1-4.
 - [x] Quién modera/presenta a los speakers → el moderador me pidió un párrafo de presentación, ya
       enviado (coincide con "My profile" en notes.md):
       > Jofre Manchola es Ingeniero Electrónico de la Universidad Distrital Francisco José de Caldas y
@@ -155,6 +152,7 @@ para el reto.
 - YouTube, Ciclo de Conferencias Virtuales Día 1: https://www.youtube.com/watch?v=Sm8laSap9Z0
 - YouTube, Ciclo de Conferencias Virtuales Día 2: https://www.youtube.com/watch?v=1hCMyJaTd7E
 - YouTube, Ciclo de Conferencias Virtuales Día 3: https://www.youtube.com/watch?v=HA5B18F46VE
+- YouTube, Ciclo de Conferencias Virtuales Día 4: https://www.youtube.com/watch?v=jf2-G--7ouc
 - Docs Maxar: https://developers.maxar.com/docs/
 - Nota de prensa edición 2024: https://ingenieria.uniandes.edu.co/es/noticias/uniandinos-ganan-codefest-2024
 - Nota de prensa edición 2023: https://sistemas.uniandes.edu.co/es/inicio/noticias/codefest-ad-astra-2023-maraton-de-programacion-que-impulsa-soluciones-tecnologicas-innovadoras-para-proteger-la-amazonia
