@@ -76,22 +76,46 @@ function deterministicParse(text: string): QueryParams {
   return { place: name, bbox, from, to, maxCloudCover, source: 'parser' };
 }
 
+// Generous Colombia bounds used to detect a lat,lon-ordered bbox: if the
+// model's bbox misses Colombia entirely but the swapped version fits, the
+// coordinate order was flipped.
+const COLOMBIA = [-80, -5, -66, 14];
+
+function normBBox(v: unknown): string | null {
+  let n = (Array.isArray(v) ? v : String(v ?? '').split(',')).map(Number);
+  const valid = (b: number[]) =>
+    b.length === 4 && b.every(Number.isFinite) && b[0] < b[2] && b[1] < b[3]
+    && Math.abs(b[0]) <= 180 && Math.abs(b[2]) <= 180 && Math.abs(b[1]) <= 90 && Math.abs(b[3]) <= 90;
+  const inColombia = (b: number[]) =>
+    b[0] < COLOMBIA[2] && b[2] > COLOMBIA[0] && b[1] < COLOMBIA[3] && b[3] > COLOMBIA[1];
+  if (!valid(n)) return null;
+  if (!inColombia(n)) {
+    const s = [n[1], n[0], n[3], n[2]];
+    if (valid(s) && inColombia(s)) n = s;
+  }
+  return n.join(',');
+}
+
 export async function parseQuery(text: string): Promise<QueryParams> {
   const fallback = deterministicParse(text);
   const j = await chatJSON(
     'Translate a Spanish geospatial imagery request into JSON. Known places with bbox (minLon,minLat,maxLon,maxLat): ' +
     Object.entries(PLACES).map(([k, v]) => `${v.place}=${v.bbox}`).join('; ') +
     '. Reply ONLY JSON: {"place":string,"bbox":"minLon,minLat,maxLon,maxLat","from":"YYYY-MM-DD","to":"YYYY-MM-DD","maxCloudCover":number}. ' +
-    'If the place is unknown use Colombia bbox -79.5,-4.5,-66.5,13.5. "recientes" means the last 12 months.',
+    'For any other place in Colombia estimate a tight bbox around it (about 0.1-0.3 degrees per side) from your own knowledge. ' +
+    'Only use -79.5,-4.5,-66.5,13.5 (all of Colombia) when the place cannot be identified at all. "recientes" means the last 12 months.',
     text,
   );
-  if (j?.bbox && typeof j.bbox === 'string') {
+  const bbox = normBBox(j?.bbox);
+  if (bbox) {
+    const cc = Number(j?.maxCloudCover);
     return {
-      place: String(j.place ?? fallback.place),
-      bbox: j.bbox,
-      from: String(j.from ?? fallback.from),
-      to: String(j.to ?? fallback.to),
-      maxCloudCover: Number(j.maxCloudCover ?? fallback.maxCloudCover),
+      place: String(j?.place ?? fallback.place),
+      bbox,
+      from: String(j?.from ?? fallback.from),
+      to: String(j?.to ?? fallback.to),
+      // 0% cloud over a whole AOI is essentially empty-result bait; clamp.
+      maxCloudCover: Number.isFinite(cc) ? Math.min(100, Math.max(5, cc)) : fallback.maxCloudCover,
       source: 'llm',
     };
   }
