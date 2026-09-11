@@ -29,3 +29,4 @@ pnpm-debug.log*
 
 # macOS Finder duplicates of dotfiles (e.g. ".env copy.example")
 .env*copy*
+.devin/telemetry/

@@ -1,0 +1,47 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "exec",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "./scripts/git-guard.sh",
+          "timeout": 5
+        }
+      ]
+    },
+    {
+      "matcher": "write|edit|notebook_edit",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "./scripts/secret-guard.sh",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "./scripts/telemetry.sh",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "./scripts/stop-gate.sh",
+          "timeout": 5
+        }
+      ]
+    }
+  ]
+}
