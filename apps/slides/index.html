@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>¿Y si la IA pudiera ver la tierra? — Codefest Ad Astra 2026</title>
+    <link rel="stylesheet" href="/src/deck.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+
+        <!-- ═══ BLOQUE 0 · GANCHO ═══ -->
+        <section data-background-color="#0d1117">
+          <p class="kicker">Codefest Ad Astra 2026</p>
+          <h1 class="title">¿Y si la IA pudiera ver la tierra,<br /><em>más allá del prompt?</em></h1>
+          <p class="subtitle">Arquitectura de un AI Harness robusto usando Vantor Hub</p>
+          <p class="speaker">Jofre Manchola · DreamGIS</p>
+          <aside class="notes">Gancho. Luego 30 s de teaser del demo si la red coopera.</aside>
+        </section>
+
+        <section>
+          <h2>El prompt no ve nada</h2>
+          <p class="big">Le pedí a un LLM que me mostrara la tierra.<br />Respondió con elocuencia… <strong>y cero píxeles.</strong></p>
+          <p class="note-slide">Ver el territorio exige una cadena completa — no una frase bien escrita.</p>
+          <aside class="notes">La tesis de la charla en una frase.</aside>
+        </section>
+
+        <section>
+          <h2>La cadena</h2>
+          <div class="chain">
+            <span>Descubrir</span><b>→</b><span>Seleccionar</span><b>→</b><span>Procesar</span><b>→</b><span>Interpretar</span>
+          </div>
+          <p class="note-slide">Cada eslabón es una <em>tool</em>. El harness permite a un agente encadenarlas de forma verificable.</p>
+        </section>
+
+        <!-- ═══ BLOQUE 1 · VANTOR ═══ -->
+        <section>
+          <h2>Primero: ¿Vantor? ¿Maxar?</h2>
+          <ul class="facts">
+            <li><strong>Vantor</strong> = Maxar Intelligence, renombrada oct-2025</li>
+            <li><strong>Lanteris</strong> = Maxar Space Systems (empresa aparte)</li>
+            <li>Por eso la doc mezcla nombres — y la API vive en <code>api.maxar.com</code></li>
+            <li>La key viaja como <code>maxar_api_key</code>. Sí, en serio.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Hub ≠ API</h2>
+          <div class="boxes">
+            <div class="box"><b>Vantor</b><span>la empresa</span></div>
+            <div class="box"><b>Vantor Hub</b><span>el producto · hub.vantor.com</span></div>
+            <div class="box"><b>Hub APIs</b><span>la puerta programática · api.maxar.com</span></div>
+          </div>
+          <p class="note-slide">Discovery · Streaming Basemaps · Raster Analytics · Vector Analytics · Ordering · Tasking</p>
+        </section>
+
+        <section>
+          <h2>¿Por qué Vantor?</h2>
+          <ul class="facts">
+            <li>30 cm nativo · <strong>HD ~15 cm</strong> · 4–5 m CE90</li>
+            <li>125+ PB de archivo · 20+ años · WorldView Legion</li>
+            <li><strong>Vivid Mosaic</strong> 30 cm / 15 cm global</li>
+            <li>Procesamiento <em>on demand</em>: sin ordenar ni descargar</li>
+            <li>Change Monitoring EO <strong>y SAR</strong> — ve de noche y entre nubes</li>
+          </ul>
+        </section>
+
+        <!-- ═══ BLOQUE 2 · POR QUÉ DESCUBRIR IMPORTA ═══ -->
+        <section>
+          <h2>Descubrir no es "buscar fotos"</h2>
+          <div class="chain">
+            <span>125 PB</span><b>→</b><span>Discovery</span><b>→</b><span class="accent">3 candidatos</span>
+          </div>
+          <p class="note-slide">Es reducir el archivo a un conjunto pequeño y barato sobre el que un agente sí puede razonar.</p>
+        </section>
+
+        <section>
+          <h2>Dónde falla el agente desnudo en GIS</h2>
+          <ul class="facts">
+            <li>No sabe qué colecciones existen ni cómo se llaman</li>
+            <li>La nubosidad de la franja ≠ la nubosidad de tu AOI<br /><small>(Vantor calcula ambas: <code>area:cloud_cover_percentage</code>)</small></li>
+            <li>Un GeoTIFF de 40 000 px no se decodifica en el navegador</li>
+            <li>La API key no puede viajar al cliente</li>
+          </ul>
+          <p class="note-slide">Cada vacío es una tool que hay que construirle.</p>
+        </section>
+
+        <!-- ═══ BLOQUE 3 · HARNESS ═══ -->
+        <section>
+          <h2>El AI harness</h2>
+          <div class="boxes four">
+            <div class="box"><b>Agentes</b><span>roles con modelo fijado</span></div>
+            <div class="box"><b>Skills</b><span>procedimientos empaquetados</span></div>
+            <div class="box"><b>Tools</b><span>validación ejecutable</span></div>
+            <div class="box"><b>Hooks</b><span>guardarraíles automáticos</span></div>
+          </div>
+          <p class="note-slide">No es un framework: es la estructura que convierte un agente en un equipo.</p>
+        </section>
+
+        <section>
+          <h2>Agentes con modelo fijado</h2>
+          <table class="tbl">
+            <tr><th>Rol</th><th>Modelo</th><th>Costo</th></tr>
+            <tr><td>spec-writer, gis-architect</td><td>opus</td><td>caro, donde paga</td></tr>
+            <tr><td>vantor-expert, ux-ui, implementer</td><td>sonnet</td><td>rápido</td></tr>
+            <tr><td><strong>verifier</strong></td><td><strong>gpt</strong></td><td>otro proveedor</td></tr>
+          </table>
+          <p class="note-slide">El verificador corre en <em>otro proveedor</em>: un modelo no puede ser su propio juez.</p>
+        </section>
+
+        <section>
+          <h2>Skills: spec antes que prompt</h2>
+          <div class="chain">
+            <span>/spec</span><b>→</b><span>/implement</span><b>→</b><span>/verify</span><b>→</b><span>/document</span><b>→</b><span>/ship</span>
+          </div>
+          <p class="note-slide">Criterios de aceptación binarios + comandos de validación. Una tarea no está hecha hasta que <code>/verify</code> pasa.</p>
+        </section>
+
+        <section>
+          <h2>Hooks: lo que no debe pasar jamás</h2>
+          <ul class="facts">
+            <li><code>secret-guard</code> — bloquea escribir valores reales de <code>.env</code> a archivos</li>
+            <li><code>git-guard</code> — bloquea <code>gh</code> (cuenta equivocada) y pushes destructivos</li>
+            <li><code>telemetry</code> — cada tool call a JSONL: telemetría real</li>
+            <li><code>stop-gate</code> — no se cierra el turno sin <code>/verify</code></li>
+          </ul>
+        </section>
+
+        <!-- ═══ BLOQUE 4 · VERIFICACIÓN ═══ -->
+        <section>
+          <h2>Un modelo no puede ser su propio juez</h2>
+          <p class="big">Implementador (Anthropic) escribe →<br />Verificador (OpenAI) revisa el diff contra la spec →<br /><strong>PASS / FAIL con evidencia, commiteado al repo.</strong></p>
+        </section>
+
+        <section>
+          <h2>Telemetría honesta</h2>
+          <ul class="facts">
+            <li>Cada tool call queda en <code>.devin/telemetry/tool-calls.jsonl</code></li>
+            <li>Cuántas llamadas tomó cada tarea, cuántas pasaron a la primera</li>
+            <li>Transparencia: el conteo crudo de tokens no lo expone esta herramienta — está en el roadmap, no fingido</li>
+          </ul>
+        </section>
+
+        <!-- ═══ BLOQUE 5 · DEMO ═══ -->
+        <section data-background-color="#0d1117">
+          <h2>Mirador</h2>
+          <p class="subtitle">Demo en vivo — la cadena completa sobre Colombia</p>
+          <p class="note-slide">Si la red falla: fixtures grabadas + estas mismas capturas. Eso también es el harness.</p>
+        </section>
+
+        <section>
+          <h2>Descubrir</h2>
+          <p class="big">«imágenes recientes de Cartagena con pocas nubes»</p>
+          <p class="note-slide">→ LLM → <code>{bbox, fechas, nubosidad≤10%}</code> → Discovery STAC → footprints + metadatos por candidato</p>
+        </section>
+
+        <section>
+          <h2>Procesar</h2>
+          <img src="./assets/demo-preview-cartagena.jpg" alt="Preview IPE browse sobre Cartagena" class="demo-img" />
+          <p class="note-slide">IPE <code>browse</code> → GeoTIFF virtual → range reads en el servidor → PNG + bounds → overlay</p>
+        </section>
+
+        <section>
+          <h2>Interpretar la intención</h2>
+          <img src="./assets/demo-ipe-falsocolor-cartagena.jpg" alt="Falso color infrarrojo de Cartagena" class="demo-img" />
+          <p class="note-slide">«quiero ver vegetación» → <code>bands=nir1,red,green</code> → falso color IR. La receta la escribió el modelo, no yo.</p>
+        </section>
+
+        <!-- ═══ BLOQUE 6 · RETO ═══ -->
+        <section>
+          <h2>Para el reto del 18–19</h2>
+          <ol class="facts">
+            <li>Spec antes que prompt — criterios + comando de verificación</li>
+            <li>Diseñen la cadena de tools de su dominio</li>
+            <li>Verificador en otro proveedor (o al menos otro modelo)</li>
+            <li>Hooks para lo que no debe pasar jamás</li>
+            <li>Fixtures desde el día 1 — el demo no depende del wifi del auditorio</li>
+            <li>Telemetría mínima — si no miden, no pueden defender el diseño</li>
+          </ol>
+        </section>
+
+        <!-- ═══ BLOQUE 7 · LIBRE ═══ -->
+        <section>
+          <h2>¿Sin Devin ni Cursor?</h2>
+          <p class="big"><strong>OpenCode</strong> + <strong>OpenChamber</strong></p>
+          <p class="note-slide">Agente open-source + UI para supervisarlo. Este harness es markdown plano: <code>AGENTS.md</code>, skills y scripts corren igual ahí.</p>
+        </section>
+
+        <!-- ═══ BLOQUE 8 · CIERRE ═══ -->
+        <section data-background-color="#0d1117">
+          <h2>El prompt no ve nada.<br /><em>Un agente con el harness correcto, sí.</em></h2>
+          <p class="subtitle">Descubrir → seleccionar → procesar → interpretar · 30 cm por píxel · Colombia</p>
+          <p class="speaker">Gracias.</p>
+        </section>
+
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

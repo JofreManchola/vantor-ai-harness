@@ -1,0 +1,31 @@
+:root {
+  --bg: #0d1117;
+  --accent: #58a6ff;
+  --warn: #d29922;
+  --muted: #8b949e;
+}
+.reveal { font-family: ui-sans-serif, system-ui, sans-serif; }
+.reveal h1, .reveal h2 { text-transform: none; letter-spacing: -0.01em; }
+.reveal h1.title { font-size: 1.9em; line-height: 1.15; }
+.reveal h1 em, .reveal h2 em { color: var(--accent); font-style: normal; }
+.reveal .kicker { color: var(--warn); text-transform: uppercase; letter-spacing: .15em; font-size: .55em; }
+.reveal .subtitle { color: var(--muted); font-size: .8em; }
+.reveal .speaker { color: var(--muted); font-size: .6em; margin-top: 2em; }
+.reveal .big { font-size: 1.05em; line-height: 1.5; }
+.reveal .note-slide { color: var(--muted); font-size: .6em; margin-top: 1.4em; }
+.reveal .chain { display: flex; align-items: center; justify-content: center; gap: .5em; flex-wrap: wrap; font-size: .9em; margin: 1em 0; }
+.reveal .chain span { border: 1px solid var(--accent); color: var(--accent); border-radius: 10px; padding: .35em .7em; }
+.reveal .chain span.accent { background: var(--accent); color: #06121f; font-weight: 700; }
+.reveal .chain b { color: var(--muted); }
+.reveal .boxes { display: flex; gap: .6em; justify-content: center; margin: 1em 0; }
+.reveal .boxes.four { flex-wrap: wrap; }
+.reveal .box { border: 1px solid #30363d; border-radius: 12px; padding: .7em .9em; min-width: 160px; }
+.reveal .box b { display: block; font-size: .75em; }
+.reveal .box span { color: var(--muted); font-size: .5em; }
+.reveal ul.facts, .reveal ol.facts { font-size: .62em; line-height: 1.7; text-align: left; display: inline-block; }
+.reveal ul.facts li, .reveal ol.facts li { margin-bottom: .35em; }
+.reveal code { color: var(--warn); font-size: .9em; }
+.reveal .tbl { font-size: .55em; margin: 0 auto; border-collapse: collapse; }
+.reveal .tbl th { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .8em; border-bottom: 1px solid #30363d; }
+.reveal .tbl td, .reveal .tbl th { padding: .45em .9em; text-align: left; }
+.reveal .demo-img { max-width: 62%; max-height: 52vh; border-radius: 10px; border: 1px solid #30363d; }
