@@ -20,6 +20,7 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null);
   const [recipe, setRecipe] = useState<IpeRecipe | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [lastOverlay, setLastOverlay] = useState<{ label: string; source: string } | null>(null);
 
   // ---- map boot -------------------------------------------------------------
   useEffect(() => {
@@ -71,7 +72,7 @@ export default function App() {
 
   // ---- actions --------------------------------------------------------------
   async function runSearch() {
-    setBusy('search'); setResults(null); setSelected(null); setRecipe(null);
+    setBusy('search'); setResults(null); setSelected(null); setRecipe(null); setLastOverlay(null);
     try {
       const q = await nl2query(query);
       setParams(q);
@@ -79,7 +80,15 @@ export default function App() {
       setResults(r);
       const src = map.current?.getSource('footprints') as maplibregl.GeoJSONSource | undefined;
       src?.setData({ type: 'FeatureCollection', features: r.features });
-      const [minLon, minLat, maxLon, maxLat] = q.bbox.split(',').map(Number);
+      // Frame what came back, not what was asked: when the catalogue fell back
+      // to fixtures the footprints are Cartagena strips regardless of the query.
+      const union = r.features.reduce<number[] | null>((a, f) => {
+        const b = f.properties.bbox;
+        return b?.length === 4
+          ? [Math.min(a![0], b[0]), Math.min(a![1], b[1]), Math.max(a![2], b[2]), Math.max(a![3], b[3])]
+          : a;
+      }, null);
+      const [minLon, minLat, maxLon, maxLat] = (union ?? q.bbox.split(',')).map(Number);
       map.current?.fitBounds([[minLon, minLat], [maxLon, maxLat]], { padding: 60, duration: 800 });
     } finally { setBusy(null); }
   }
@@ -98,6 +107,7 @@ export default function App() {
     try {
       const o = await fetchPreview(selected);
       setOverlay('preview', o.url, o.bounds);
+      setLastOverlay({ label: 'La vista previa', source: o.source });
     } finally { setBusy(null); }
   }
 
@@ -108,6 +118,7 @@ export default function App() {
       const o = await fetchCompose(selected, text);
       setRecipe(o.recipe);
       setOverlay('compose', o.url, o.bounds);
+      setLastOverlay({ label: 'La composición', source: o.source });
     } finally { setBusy(null); }
   }
 
@@ -170,6 +181,10 @@ export default function App() {
             <div className="chips">
               {INTENT_CHIPS.map(c => <button key={c} onClick={() => { setIntent(c); runCompose(c); }}>{c}</button>)}
             </div>
+            {lastOverlay?.source === 'fixture' && (
+              <p className="note"><span className="badge fixtures">fixture</span> {lastOverlay.label} vino del
+                respaldo grabado (Cartagena): la llamada en vivo falló o no hay key.</p>
+            )}
             {recipe && (
               <div className="recipe">
                 Receta IPE ({recipe.source === 'llm' ? 'modelo' : 'parser'}): {recipe.note}<br />
