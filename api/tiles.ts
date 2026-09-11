@@ -3,7 +3,7 @@
  * The API key is injected here, server-side; the browser only sees this URL.
  * Without a key the client should be pointed at OSM instead (see /api/health).
  */
-import { API, hasVantorKey } from './_lib/vantor.ts';
+import { API, hasVantorKey } from './_lib/vantor';
 
 export default async function handler(req: Request): Promise<Response> {
   if (!hasVantorKey()) return new Response('no key', { status: 404 });
