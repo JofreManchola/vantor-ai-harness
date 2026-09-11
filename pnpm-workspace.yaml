@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - api
 
 # Supply-chain hardening. See docs/adr/0001-package-manager-pnpm.md
 #
@@ -18,8 +19,8 @@ minimumReleaseAge: 10080
 blockExoticSubdeps: true
 
 # Dependency lifecycle scripts (preinstall/install/postinstall) do not run
-# unless the package is listed here. Historically the primary malware vector.
+# unless the package is approved here. Historically the primary malware vector.
 # Add entries only for packages that genuinely need a native build step, and
 # only after checking why.
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true

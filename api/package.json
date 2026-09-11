@@ -1,0 +1,21 @@
+{
+  "name": "@mirador/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "geotiff": "^3.0.5",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24.13.3",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}
