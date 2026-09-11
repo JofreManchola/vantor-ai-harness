@@ -3,7 +3,7 @@
  * discovery params. `source` in the response says whether the LLM or the
  * deterministic parser produced it.
  */
-import { parseQuery } from './_lib/llm';
+import { parseQuery } from './_lib/llm.js';
 
 export default async function handler(req: Request): Promise<Response> {
   const text = new URL(req.url).searchParams.get('text') ?? '';

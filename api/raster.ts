@@ -7,8 +7,8 @@
  * range-read and returned as PNG + X-Geo-Bounds. The recipe is echoed back in
  * X-Ipe-Recipe so the UI can show what the agent decided.
  */
-import { assertCollectId, BAND_WHITELIST, ipeRecipe, ipeUrl, type IpeRecipe } from './_lib/llm';
-import { fixtureBytes, geotiffUrlToPng, hasVantorKey } from './_lib/vantor';
+import { assertCollectId, BAND_WHITELIST, ipeRecipe, ipeUrl, type IpeRecipe } from './_lib/llm.js';
+import { fixtureBytes, geotiffUrlToPng, hasVantorKey } from './_lib/vantor.js';
 
 const FIXTURE_PNG = 'raster-falsocolor-cartagena.png';
 const FIXTURE_BOUNDS = '-75.5975,10.3454,-75.4480,10.5145';

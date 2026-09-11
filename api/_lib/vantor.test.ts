@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fixtureJson } from './vantor';
-import { ipeRecipe, parseQuery, ipeUrl } from './llm';
+import { fixtureJson } from './vantor.js';
+import { ipeRecipe, parseQuery, ipeUrl } from './llm.js';
 
 describe('discovery fixture contract', () => {
   const fc = fixtureJson<any>('discovery-search-aoi.json');

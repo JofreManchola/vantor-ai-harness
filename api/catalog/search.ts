@@ -2,7 +2,7 @@
  * GET /api/catalog?bbox&from&to&cloud&limit — normalized Discovery results.
  * Falls back to the recorded fixture when the key or network is missing.
  */
-import { searchCatalog } from '../_lib/vantor';
+import { searchCatalog } from '../_lib/vantor.js';
 
 export default async function handler(req: Request): Promise<Response> {
   const u = new URL(req.url);

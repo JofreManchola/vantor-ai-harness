@@ -3,7 +3,7 @@
  * (LLM_API_KEY, LLM_BASE_URL, LLM_MODEL — default Groq). Every function has a
  * deterministic fallback so the demo survives a dead provider or rate limit.
  */
-import { API } from './vantor';
+import { API } from './vantor.js';
 
 export const hasLlm = () =>
   Boolean(process.env.LLM_API_KEY && process.env.LLM_BASE_URL && process.env.LLM_MODEL)

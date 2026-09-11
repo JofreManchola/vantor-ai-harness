@@ -4,8 +4,8 @@
  * Returns image/png with X-Geo-Bounds "minLon,minLat,maxLon,maxLat".
  * Offline fallback: decodes the recorded browse GeoTIFF fixture.
  */
-import { assertCollectId, browseUrl } from './_lib/llm';
-import { fixtureBytes, geotiffUrlToPng, hasVantorKey, tiffBytesToPng } from './_lib/vantor';
+import { assertCollectId, browseUrl } from './_lib/llm.js';
+import { fixtureBytes, geotiffUrlToPng, hasVantorKey, tiffBytesToPng } from './_lib/vantor.js';
 
 const FIXTURE_TIF = 'browse-B0400011009A9110.tif';
 
