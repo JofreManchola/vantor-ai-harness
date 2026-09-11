@@ -1,0 +1,19 @@
+{
+  "name": "vantor-ai-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An AI harness (agents, skills, tools, hooks) and Mirador, a GIS viewer over Vantor Hub built with it. Talk material for Codefest Ad Astra 2026.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  }
+}

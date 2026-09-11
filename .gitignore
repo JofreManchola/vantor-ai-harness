@@ -26,3 +26,6 @@ pnpm-debug.log*
 
 # Logs
 *.log
+
+# macOS Finder duplicates of dotfiles (e.g. ".env copy.example")
+.env*copy*

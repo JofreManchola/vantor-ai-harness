@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+
+# Supply-chain hardening. See docs/adr/0001-package-manager-pnpm.md
+#
+# These are written explicitly rather than relying on pnpm's defaults so that the
+# security posture is visible in the repository and survives a pnpm downgrade.
+#
+# Do NOT weaken these to make an install or CI job pass. If the release-age gate
+# blocks an install, wait for the window to pass or pin an older version.
+
+# Refuse to resolve any version published less than 7 days ago, including
+# transitive dependencies. pnpm's own default is 1440 minutes (1 day); 10080
+# minutes (7 days) matches this project's stated dependency policy.
+minimumReleaseAge: 10080
+
+# Transitive dependencies may not resolve from git URLs or arbitrary tarballs.
+blockExoticSubdeps: true
+
+# Dependency lifecycle scripts (preinstall/install/postinstall) do not run
+# unless the package is listed here. Historically the primary malware vector.
+# Add entries only for packages that genuinely need a native build step, and
+# only after checking why.
+onlyBuiltDependencies:
+  - esbuild
