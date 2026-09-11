@@ -101,7 +101,7 @@ committed. That record is the evidence that the harness built the app.
 ## Testing
 
 - Tests must not hit the network. Every external response is a recorded fixture in
-  `apps/web/src/__fixtures__/` or `api/__fixtures__/`.
+  `fixtures/vantor/`.
 - Fixtures come from real API responses, captured once, with secrets stripped.
 - This is not only hygiene: the fixtures are the offline fallback that lets the live demo survive a
   network failure on stage.

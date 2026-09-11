@@ -41,10 +41,11 @@ Los requerimientos no están ordenados por orden de ejecución. Estado: `[x]` re
 
 ### Construcción
 
-- [~] Crear un harness para Vantor → [`.devin/`](./.devin/) + [`docs/harness.md`](./docs/harness.md)
-- [~] Crear una app web GIS que aproveche las capacidades de Vantor, desarrollada **por** el harness → **Mirador**
-- [ ] Elaborar los slides → reveal.js, en [`apps/slides/`](./apps/)
-- [ ] Desplegar en un servicio gratuito, con la app GIS y los slides accesibles en vivo → Vercel
+- [x] Crear un harness para Vantor → [`.devin/`](./.devin/) + [`docs/harness.md`](./docs/harness.md)
+- [x] Crear una app web GIS que aproveche las capacidades de Vantor, desarrollada **por** el harness → **Mirador**
+- [x] Elaborar los slides → reveal.js, en [`apps/slides/`](./apps/)
+- [x] Desplegar en un servicio gratuito, con la app GIS y los slides accesibles en vivo → Vercel
+      (`vantor-ai-harness.vercel.app` — `/api/health` reporta `mode: live`)
 
 ### Convenciones
 

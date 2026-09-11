@@ -13,7 +13,7 @@ Arquitectura de un AI Harness Robusto usando Vantor Hub*
   respaldo**. Eso *es* la charla: un harness robusto asume que las cosas fallan.
 
 > Nota de desarrollo: este guion es la especificación del producto. Los slides
-> y el demo se construyen contra él. Aprobado por: ______ (pendiente).
+> y el demo se construyen contra él. Aprobado por: Jofre Manchola, 2026-09-11.
 
 ---
 
@@ -164,8 +164,10 @@ proveedor. Después el JSONL de telemetría.
 > primera. (Transparencia: el conteo crudo de tokens no lo expone esta
 > herramienta; queda documentado en el roadmap en vez de fingirlo.)"
 
-**Respaldo:** `verification.md` y el JSONL están commiteados; capturas en
-slides.
+**Respaldo:** `verification.md` está commiteado — el slide lleva el enlace a
+GitHub. El JSONL de telemetría es **local**: registra texto de prompts y por eso
+`.devin/telemetry/` está fuera del repo a propósito. Si se muestra en vivo,
+decir exactamente eso.
 
 ---
 

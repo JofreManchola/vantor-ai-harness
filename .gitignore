@@ -29,6 +29,6 @@ pnpm-debug.log*
 
 # macOS Finder duplicates of dotfiles (e.g. ".env copy.example")
 .env*copy*
+
+# Harness telemetry — local only, records prompt text
 .devin/telemetry/
-.vercel
-.env*

@@ -103,6 +103,13 @@
         </section>
 
         <section>
+          <h2>El harness, en el repo</h2>
+          <img src="./assets/devin-tree.png" alt="Árbol .devin/ en el editor" class="demo-img" />
+          <p class="note-slide"><code>.devin/agents</code> · <code>.devin/skills</code> · <code>hooks.v1.json</code> · <code>telemetry/</code> — markdown plano, no un dibujo idealizado.</p>
+          <aside class="notes">Respaldo por si el editor no está en pantalla: el árbol real de .devin/.</aside>
+        </section>
+
+        <section>
           <h2>Agentes con modelo fijado</h2>
           <table class="tbl">
             <tr><th>Rol</th><th>Modelo</th><th>Costo</th></tr>
@@ -135,6 +142,8 @@
         <section>
           <h2>Un modelo no puede ser su propio juez</h2>
           <p class="big">Implementador (Anthropic) escribe →<br />Verificador (OpenAI) revisa el diff contra la spec →<br /><strong>PASS / FAIL con evidencia, commiteado al repo.</strong></p>
+          <p class="note-slide">Veredictos reales: <code>github.com/JofreManchola/vantor-ai-harness/blob/main/specs/001-mirador/verification.md</code></p>
+          <aside class="notes">El archivo registra la procedencia de cada veredicto: un pase cross-provider quedó bloqueado por cuota y lo cubrió verifier-swe — está escrito ahí mismo, si lo muestran en vivo se explica tal cual.</aside>
         </section>
 
         <section>

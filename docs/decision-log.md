@@ -115,3 +115,19 @@ that owns this repository. Local git config correctly uses the personal identity
 
 The owner has not decided whether to publish the repository after the talk. The slides therefore
 contain no repository URL or QR code.
+
+---
+
+## 2026-09-11
+
+### Talk script approved; single repo link allowed in slides
+
+The owner approved `talk/guion-50min.md`. The "no repository URL" decision above is narrowed to one
+exception: the verification slide links to the committed `specs/001-mirador/verification.md` on
+GitHub, because that file is the evidence the talk claims exists.
+
+### Telemetry JSONL stays out of the repo
+
+`.devin/telemetry/tool-calls.jsonl` records the `prompt` field of each tool call, so it is
+deliberately git-ignored rather than committed. The script's claim that "the JSONL is committed" was
+corrected: verification verdicts are the committed evidence; telemetry is shown live, locally.
