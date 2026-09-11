@@ -60,10 +60,12 @@ Requires Node 22+.
 corepack enable pnpm     # once; provisions the pinned pnpm version
 pnpm install
 cp .env.example .env     # then fill in the values
-pnpm dev
+pnpm dev                 # api dev server :8787 + vite :5173 → open /app/
 ```
 
-`pnpm verify` runs the full deterministic gate chain.
+`pnpm verify` runs the full deterministic gate chain. `pnpm validate:vantor`
+smoke-tests the live Vantor endpoints and the recorded fixtures. Set
+`MIRADOR_FORCE_FIXTURES=1` to demo the offline fallback deliberately.
 
 Mirador degrades deliberately: with no `VANTOR_API_KEY` the basemap falls back to OpenStreetMap and
 the catalogue is served from recorded fixtures; with no `LLM_API_KEY` a deterministic parser handles
@@ -76,6 +78,7 @@ queries. **The app runs, and the demo works, with no credentials and no network.
 | [`docs/vantor-vs-maxar.md`](docs/vantor-vs-maxar.md) | Vantor *is* Maxar Intelligence, renamed. Plus the URL and payload gotchas the migration left behind |
 | [`docs/vantor-hub-vs-api.md`](docs/vantor-hub-vs-api.md) | Vantor Hub and "the Vantor API" are one product, two doors. The ten APIs, and the two this project leans on |
 | [`docs/vantor-value.md`](docs/vantor-value.md) | What actually differentiates Vantor — including the honest limitations |
+| [`docs/vantor-endpoints.md`](docs/vantor-endpoints.md) | Endpoint behaviour verified against the live API, with the gotchas that matter |
 | [`docs/harness.md`](docs/harness.md) | How the harness is built, and how it compares to CPVD / cross-provider debate |
 | [`docs/harness-on-opencode.md`](docs/harness-on-opencode.md) | Running the same harness on free tooling: OpenCode + OpenChamber |
 | [`docs/external-services.md`](docs/external-services.md) | Every external dependency, its cost, its secret, and its failure mode |
