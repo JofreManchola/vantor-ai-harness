@@ -5,7 +5,7 @@
  */
 import { API, hasVantorKey } from './_lib/vantor.js';
 
-export default async function handler(req: Request): Promise<Response> {
+export async function GET(req: Request): Promise<Response> {
   if (!hasVantorKey()) return new Response('no key', { status: 404 });
   const u = new URL(req.url);
   const z = u.searchParams.get('z'), x = u.searchParams.get('x'), y = u.searchParams.get('y');

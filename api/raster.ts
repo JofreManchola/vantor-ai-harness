@@ -13,7 +13,7 @@ import { fixtureBytes, geotiffUrlToPng, hasVantorKey } from './_lib/vantor.js';
 const FIXTURE_PNG = 'raster-falsocolor-cartagena.png';
 const FIXTURE_BOUNDS = '-75.5975,10.3454,-75.4480,10.5145';
 
-export default async function handler(req: Request): Promise<Response> {
+export async function GET(req: Request): Promise<Response> {
   const u = new URL(req.url);
   const item = u.searchParams.get('item') ?? 'B0400011009A9110';
 

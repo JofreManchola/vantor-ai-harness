@@ -5,7 +5,7 @@
  */
 import { parseQuery } from './_lib/llm.js';
 
-export default async function handler(req: Request): Promise<Response> {
+export async function GET(req: Request): Promise<Response> {
   const text = new URL(req.url).searchParams.get('text') ?? '';
   if (!text.trim()) return new Response('missing text', { status: 400 });
   return Response.json(await parseQuery(text));

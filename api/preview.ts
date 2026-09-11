@@ -9,7 +9,7 @@ import { fixtureBytes, geotiffUrlToPng, hasVantorKey, tiffBytesToPng } from './_
 
 const FIXTURE_TIF = 'browse-B0400011009A9110.tif';
 
-export default async function handler(req: Request): Promise<Response> {
+export async function GET(req: Request): Promise<Response> {
   const item = new URL(req.url).searchParams.get('item') ?? 'B0400011009A9110';
   try {
     assertCollectId(item); // reject before it reaches a quoted IPE param

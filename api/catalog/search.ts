@@ -4,7 +4,7 @@
  */
 import { searchCatalog } from '../_lib/vantor.js';
 
-export default async function handler(req: Request): Promise<Response> {
+export async function GET(req: Request): Promise<Response> {
   const u = new URL(req.url);
   const result = await searchCatalog({
     bbox: u.searchParams.get('bbox') ?? '-75.62,10.33,-75.45,10.50',

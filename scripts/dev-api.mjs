@@ -23,7 +23,9 @@ const server = createServer(async (req, res) => {
     const name = new URL(req.url, 'http://localhost').pathname.replace(/^\/api\//, '');
     if (!/^[a-z][a-z0-9/-]*$/.test(name)) { res.writeHead(404).end(); return; }
     const mod = await import(pathToFileURL(resolve(root, 'api', `${name}.ts`)).href);
-    const response = await mod.default(new Request(new URL(req.url, 'http://localhost:8787'), {
+    const handler = mod.GET || mod.default;
+    if (!handler) { res.writeHead(404).end('no handler'); return; }
+    const response = await handler(new Request(new URL(req.url, 'http://localhost:8787'), {
       method: req.method,
       headers: req.headers,
     }));

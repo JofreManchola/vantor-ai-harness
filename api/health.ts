@@ -5,7 +5,7 @@
 import { hasVantorKey } from './_lib/vantor.js';
 import { hasLlm } from './_lib/llm.js';
 
-export default function handler(): Response {
+export function GET(): Response {
   return Response.json({
     ok: true,
     vantor: hasVantorKey(),
