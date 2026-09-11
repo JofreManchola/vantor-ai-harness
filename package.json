@@ -11,12 +11,23 @@
   },
   "scripts": {
     "lint": "pnpm -r --if-present lint",
-    "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck && tsc --noEmit -p api/tsconfig.json",
+    "test": "pnpm -r --if-present test && vitest run api",
     "build": "pnpm -r --if-present build && node scripts/assemble-dist.mjs",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "dev": "pnpm dev:api & pnpm --filter @mirador/web dev",
     "dev:api": "node scripts/dev-api.mjs",
     "validate:vantor": "node scripts/validate-vantor.mjs --fixtures"
+  },
+  "dependencies": {
+    "geotiff": "^3.0.5",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24.13.3",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
   }
 }
