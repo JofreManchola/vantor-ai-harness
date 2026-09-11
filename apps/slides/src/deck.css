@@ -29,3 +29,22 @@
 .reveal .tbl th { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .8em; border-bottom: 1px solid #30363d; }
 .reveal .tbl td, .reveal .tbl th { padding: .45em .9em; text-align: left; }
 .reveal .demo-img { max-width: 62%; max-height: 52vh; border-radius: 10px; border: 1px solid #30363d; }
+.reveal .slide-logos {
+  /* position: absolute; */
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 48px;
+  gap: 5rem;
+  height: 100px;
+}
+.reveal .slide-logos .slide-logo-dreamgis {
+  width: 300px;
+  object-fit: cover;
+}
+.reveal .slide-logos .slide-logo-vantor {
+  width: 200px;
+}
