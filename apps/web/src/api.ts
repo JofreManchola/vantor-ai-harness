@@ -51,7 +51,7 @@ export const nl2query = (text: string) =>
   fetch(`/api/nl2query?text=${encodeURIComponent(text)}`).then(r => r.json()) as Promise<QueryParams>;
 
 export const searchCatalog = (q: QueryParams) =>
-  fetch(`/api/catalog?bbox=${q.bbox}&from=${q.from}&to=${q.to}&cloud=${q.maxCloudCover}&limit=8`)
+  fetch(`/api/catalog/search?bbox=${encodeURIComponent(q.bbox)}&from=${encodeURIComponent(q.from)}&to=${encodeURIComponent(q.to)}&cloud=${q.maxCloudCover}&limit=8`)
     .then(r => r.json()) as Promise<CatalogResult>;
 
 /** Returns object URL + geo bounds + recipe headers for a PNG-producing endpoint. */
@@ -69,6 +69,6 @@ export async function fetchOverlay(url: string): Promise<{ url: string; bounds: 
   };
 }
 
-export const fetchPreview = (item: string) => fetchOverlay(`/api/preview?item=${item}`);
+export const fetchPreview = (item: string) => fetchOverlay(`/api/preview?item=${encodeURIComponent(item)}`);
 export const fetchCompose = (item: string, intent: string) =>
-  fetchOverlay(`/api/raster?item=${item}&intent=${encodeURIComponent(intent)}`);
+  fetchOverlay(`/api/raster?item=${encodeURIComponent(item)}&intent=${encodeURIComponent(intent)}`);

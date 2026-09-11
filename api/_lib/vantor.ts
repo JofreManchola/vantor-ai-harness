@@ -84,6 +84,8 @@ export async function searchCatalog(p: SearchParams): Promise<CatalogResult> {
   return normalizeStac(fixtureJson('discovery-search-aoi.json'), p.maxCloudCover, 'fixture');
 }
 
+// Raw STAC payloads are `any` here on purpose: the shape varies by collection
+// and gets normalised into CatalogItem immediately below.
 function normalizeStac(fc: any, maxCloud: number | undefined, source: 'live' | 'fixture'): CatalogResult {
   const features = (fc.features ?? [])
     .map((f: any) => ({

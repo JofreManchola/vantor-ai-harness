@@ -114,5 +114,7 @@ valid as representative payloads:
 |---|---|
 | `discovery-search-aoi.json` | imagery search, `limit=3`, area-based-calc |
 | `basemap-vividstandard-z10-tile.jpeg` | real Vivid Standard tile |
-| `browse-B030001100EE2610.tif` | discovery `browse` asset GeoTIFF |
+| `browse-B0400011009A9110.tif` | discovery `browse` asset GeoTIFF (Cartagena, wv03-vnir) |
+| `preview-cartagena.png` | rendered IPE `browse` output — offline preview fallback |
+| `raster-falsocolor-cartagena.png` | rendered IPE `ortho` nir1,red,green output — offline compose fallback |
 | `cm-sar-2024-wms-empty.png` | WMS GetMap with no detections — kept as the "empty result" case |

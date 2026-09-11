@@ -50,7 +50,7 @@ const checks = [
   },
   {
     name: 'Raster Analytics (IPE): virtual GeoTIFF honours Range requests',
-    url: 'https://api.maxar.com/analytics/v1/raster/browse/geotiff?function=browse&p=collect_identifier=%22B030001100EE2610%22',
+    url: 'https://api.maxar.com/analytics/v1/raster/browse/geotiff?function=browse&p=collect_identifier=%22B0400011009A9110%22',
     headers: { Range: 'bytes=0-1023' },
     expect: { status: 206, type: 'image/tiff' },
   },
@@ -66,7 +66,9 @@ const checks = [
 const FIXTURES = [
   'fixtures/vantor/discovery-search-aoi.json',
   'fixtures/vantor/basemap-vividstandard-z10-tile.jpeg',
-  'fixtures/vantor/browse-B030001100EE2610.tif',
+  'fixtures/vantor/browse-B0400011009A9110.tif',
+  'fixtures/vantor/preview-cartagena.png',
+  'fixtures/vantor/raster-falsocolor-cartagena.png',
   'fixtures/vantor/cm-sar-2024-wms-empty.png',
 ];
 

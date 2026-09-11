@@ -4,17 +4,22 @@
  * Returns image/png with X-Geo-Bounds "minLon,minLat,maxLon,maxLat".
  * Offline fallback: decodes the recorded browse GeoTIFF fixture.
  */
-import { browseUrl } from './_lib/llm.ts';
+import { assertCollectId, browseUrl } from './_lib/llm.ts';
 import { fixtureBytes, geotiffUrlToPng, hasVantorKey, tiffBytesToPng } from './_lib/vantor.ts';
 
-const FIXTURE_BOUNDS = [-76.20, 4.36, -76.10, 4.46];
+const FIXTURE_TIF = 'browse-B0400011009A9110.tif';
 
 export default async function handler(req: Request): Promise<Response> {
-  const item = new URL(req.url).searchParams.get('item') ?? 'B030001100EE2610';
+  const item = new URL(req.url).searchParams.get('item') ?? 'B0400011009A9110';
+  try {
+    assertCollectId(item); // reject before it reaches a quoted IPE param
+  } catch {
+    return new Response('invalid item', { status: 400 });
+  }
   try {
     const { png, bounds } = hasVantorKey()
       ? await geotiffUrlToPng(browseUrl(item))
-      : { png: (await tiffBytesToPng(fixtureBytes('browse-B030001100EE2610.tif'))).png, bounds: FIXTURE_BOUNDS };
+      : await tiffBytesToPng(fixtureBytes(FIXTURE_TIF));
     return new Response(new Uint8Array(png), {
       headers: {
         'content-type': 'image/png',
@@ -23,12 +28,12 @@ export default async function handler(req: Request): Promise<Response> {
         'cache-control': 'public, max-age=3600',
       },
     });
-  } catch (e) {
+  } catch {
     // A live decode can still fail (entitlement, oversized strip) — degrade to
     // the fixture rather than erroring during a demo.
-    const { png } = await tiffBytesToPng(fixtureBytes('browse-B030001100EE2610.tif'));
+    const { png, bounds } = await tiffBytesToPng(fixtureBytes(FIXTURE_TIF));
     return new Response(new Uint8Array(png), {
-      headers: { 'content-type': 'image/png', 'x-geo-bounds': FIXTURE_BOUNDS.join(','), 'x-source': 'fixture' },
+      headers: { 'content-type': 'image/png', 'x-geo-bounds': bounds.join(','), 'x-source': 'fixture' },
     });
   }
 }

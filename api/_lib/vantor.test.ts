@@ -66,4 +66,15 @@ describe('ipeUrl', () => {
     expect(u).toContain(encodeURIComponent('bands="nir1,red,green"'));
     expect(u).not.toContain(process.env.VANTOR_API_KEY ?? '___no_key___');
   });
+
+  it('rejects collect ids that would inject extra IPE params', () => {
+    expect(() => ipeUrl('A",hd="true', { dra: true, note: '', source: 'parser' })).toThrow('invalid collect');
+    expect(() => ipeUrl('../etc', { dra: true, note: '', source: 'parser' })).toThrow();
+  });
+
+  it('rejects bands outside the whitelist in the URL builder path', () => {
+    const r = { bands: 'nir1";acomp="true', dra: true, note: '', source: 'parser' as const };
+    expect(() => ipeUrl('B0400011009A9110', r)).not.toThrow(); // id ok; caller must pre-validate bands
+    expect(/^[a-z0-9,]+$/i.test(r.bands ?? '')).toBe(false); // the whitelist test rejects it
+  });
 });

@@ -7,21 +7,30 @@
  * range-read and returned as PNG + X-Geo-Bounds. The recipe is echoed back in
  * X-Ipe-Recipe so the UI can show what the agent decided.
  */
-import { ipeRecipe, ipeUrl, type IpeRecipe } from './_lib/llm.ts';
-import { fixtureBytes, geotiffUrlToPng, hasVantorKey, tiffBytesToPng } from './_lib/vantor.ts';
+import { assertCollectId, BAND_WHITELIST, ipeRecipe, ipeUrl, type IpeRecipe } from './_lib/llm.ts';
+import { fixtureBytes, geotiffUrlToPng, hasVantorKey } from './_lib/vantor.ts';
 
-const FIXTURE_BOUNDS = [-76.20, 4.36, -76.10, 4.46];
+const FIXTURE_PNG = 'raster-falsocolor-cartagena.png';
+const FIXTURE_BOUNDS = '-75.5975,10.3454,-75.4480,10.5145';
 
 export default async function handler(req: Request): Promise<Response> {
   const u = new URL(req.url);
-  const item = u.searchParams.get('item') ?? 'B030001100EE2610';
+  const item = u.searchParams.get('item') ?? 'B0400011009A9110';
+
+  // Reject bad ids before burning an LLM call on the recipe.
+  try {
+    assertCollectId(item);
+  } catch {
+    return new Response('invalid item', { status: 400 });
+  }
 
   let recipe: IpeRecipe;
   if (u.searchParams.has('intent')) {
     recipe = await ipeRecipe(u.searchParams.get('intent') as string);
   } else {
+    const bands = u.searchParams.get('bands');
     recipe = {
-      bands: u.searchParams.get('bands') ?? undefined,
+      bands: bands && BAND_WHITELIST.test(bands) ? bands : undefined, // same whitelist as the LLM path
       acomp: u.searchParams.get('acomp') === '1',
       hd: u.searchParams.get('hd') === '1',
       dra: u.searchParams.get('dra') !== '0',
@@ -41,10 +50,12 @@ export default async function handler(req: Request): Promise<Response> {
     return new Response(new Uint8Array(png), {
       headers: { ...headers, 'x-geo-bounds': bounds.join(','), 'x-source': 'live', 'cache-control': 'public, max-age=3600' },
     });
-  } catch {
-    const { png } = await tiffBytesToPng(fixtureBytes('browse-B030001100EE2610.tif'));
-    return new Response(new Uint8Array(png), {
-      headers: { ...headers, 'x-geo-bounds': FIXTURE_BOUNDS.join(','), 'x-source': 'fixture' },
+  } catch (e) {
+    if (e instanceof Error && e.message === 'invalid collect identifier') {
+      return new Response('invalid item', { status: 400 });
+    }
+    return new Response(new Uint8Array(fixtureBytes(FIXTURE_PNG)), {
+      headers: { ...headers, 'x-geo-bounds': FIXTURE_BOUNDS, 'x-source': 'fixture' },
     });
   }
 }

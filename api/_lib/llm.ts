@@ -109,7 +109,14 @@ export interface IpeRecipe {
   source: 'llm' | 'parser';
 }
 
-const BAND_WHITELIST = /^(red|green|blue|pan|coastal|yellow|rededge|nir1|nir2)(,(red|green|blue|pan|coastal|yellow|rededge|nir1|nir2))*$/;
+export const BAND_WHITELIST = /^(red|green|blue|pan|coastal|yellow|rededge|nir1|nir2)(,(red|green|blue|pan|coastal|yellow|rededge|nir1|nir2))*$/;
+
+// Collect ids are interpolated into quoted IPE params — restrict to the real
+// shape so nothing can break out of the quotes and inject extra p= params.
+const SAFE_COLLECT_ID = /^[A-Za-z0-9_-]+$/;
+export const assertCollectId = (id: string) => {
+  if (!SAFE_COLLECT_ID.test(id)) throw new Error('invalid collect identifier');
+};
 
 function deterministicRecipe(text: string): IpeRecipe {
   const t = text.toLowerCase();
@@ -148,8 +155,9 @@ export async function ipeRecipe(text: string): Promise<IpeRecipe> {
 // ------------------------------------------------------------- IPE URL
 
 export function ipeUrl(collectId: string, recipe: IpeRecipe, crs = 'EPSG:4326'): string {
+  assertCollectId(collectId);
   const p = [`collect_identifier="${collectId}"`, `crs="${crs}"`];
-  if (recipe.bands) p.push(`bands="${recipe.bands}"`);
+  if (recipe.bands && BAND_WHITELIST.test(recipe.bands)) p.push(`bands="${recipe.bands}"`);
   if (recipe.acomp) p.push('acomp=true');
   if (recipe.hd) p.push('hd=true');
   if (recipe.dra !== false) p.push('dra=true');
@@ -158,6 +166,7 @@ export function ipeUrl(collectId: string, recipe: IpeRecipe, crs = 'EPSG:4326'):
 }
 
 export function browseUrl(collectId: string, crs = 'EPSG:4326'): string {
+  assertCollectId(collectId);
   return `${API}/analytics/v1/raster/browse/geotiff?function=browse&p=` +
     encodeURIComponent(`collect_identifier="${collectId}"`) + '&p=' + encodeURIComponent(`crs="${crs}"`);
 }

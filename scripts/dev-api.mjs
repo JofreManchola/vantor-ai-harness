@@ -21,7 +21,7 @@ try {
 const server = createServer(async (req, res) => {
   try {
     const name = new URL(req.url, 'http://localhost').pathname.replace(/^\/api\//, '');
-    if (!/^[a-z][a-z0-9-]*$/.test(name)) { res.writeHead(404).end(); return; }
+    if (!/^[a-z][a-z0-9/-]*$/.test(name)) { res.writeHead(404).end(); return; }
     const mod = await import(pathToFileURL(resolve(root, 'api', `${name}.ts`)).href);
     const response = await mod.default(new Request(new URL(req.url, 'http://localhost:8787'), {
       method: req.method,
@@ -29,8 +29,8 @@ const server = createServer(async (req, res) => {
     }));
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
-  } catch (e) {
-    res.writeHead(500, { 'content-type': 'text/plain' }).end(String(e));
+  } catch {
+    res.writeHead(500, { 'content-type': 'text/plain' }).end('internal error');
   }
 });
 

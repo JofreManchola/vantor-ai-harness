@@ -9,7 +9,11 @@ export default async function handler(req: Request): Promise<Response> {
   if (!hasVantorKey()) return new Response('no key', { status: 404 });
   const u = new URL(req.url);
   const z = u.searchParams.get('z'), x = u.searchParams.get('x'), y = u.searchParams.get('y');
-  if (!z || !x || !y) return new Response('missing z/x/y', { status: 400 });
+  // Digits only — these are interpolated into the upstream WMTS URL and raw
+  // values would let a caller smuggle extra params under our key.
+  if (!z || !x || !y || ![z, x, y].every(v => /^\d+$/.test(v))) {
+    return new Response('missing or invalid z/x/y', { status: 400 });
+  }
 
   const upstream = `${API}/basemaps/v1/ogc/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0` +
     `&LAYER=Maxar%3AVividStandard&STYLE=&TILEMATRIXSET=EPSG%3A3857&TILEMATRIX=EPSG%3A3857%3A${z}` +
