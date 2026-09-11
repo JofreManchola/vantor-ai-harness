@@ -11,6 +11,9 @@
 .reveal .kicker { color: var(--warn); text-transform: uppercase; letter-spacing: .15em; font-size: .55em; }
 .reveal .subtitle { color: var(--muted); font-size: .8em; }
 .reveal .speaker { color: var(--muted); font-size: .6em; margin-top: 2em; }
+.reveal .linkedin { font-size: .45em; margin-top: .3em; }
+.reveal .linkedin a { color: var(--accent); text-decoration: none; }
+.reveal .linkedin a:hover { text-decoration: underline; }
 .reveal .big { font-size: 1.05em; line-height: 1.5; }
 .reveal .note-slide { color: var(--muted); font-size: .6em; margin-top: 1.4em; }
 .reveal .chain { display: flex; align-items: center; justify-content: center; gap: .5em; flex-wrap: wrap; font-size: .9em; margin: 1em 0; }

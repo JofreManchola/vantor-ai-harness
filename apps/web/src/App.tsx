@@ -193,6 +193,9 @@ export default function App() {
             )}
           </>
         )}
+        <div className="footer">
+          <a href="https://co.linkedin.com/in/jofre-manchola" target="_blank" rel="noopener">Jofre Manchola · LinkedIn</a>
+        </div>
       </aside>
       <div id="map" ref={mapEl} />
     </div>
