@@ -111,6 +111,7 @@ export default function App() {
   const [baseOpacity, setBaseOpacity] = useState(1);
   const [footprintsOpacity, setFootprintsOpacity] = useState(1);
   const [overlays, setOverlays] = useState<OverlayState[]>([]);
+  const restoringRef = useRef(false);
 
   const stateRef = useRef({
     query, selected, intent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
@@ -208,7 +209,9 @@ export default function App() {
       applyOverlayOrder(next.map(o => o.id));
       return next;
     });
-    m.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]], { padding: 80, duration: 800 });
+    if (!restoringRef.current) {
+      m.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]], { padding: 80, duration: 800 });
+    }
   }, [applyOverlayOrder]);
 
   const runSearch = useCallback(async (overrideQuery?: string): Promise<CatalogResult | null> => {
@@ -227,12 +230,14 @@ export default function App() {
       src?.setData({ type: 'FeatureCollection', features: r.features });
       const union = r.features.reduce<number[] | null>((a, f) => {
         const b = f.properties.bbox;
-        return b?.length === 4
-          ? [Math.min(a![0], b[0]), Math.min(a![1], b[1]), Math.max(a![2], b[2]), Math.max(a![3], b[3])]
-          : a;
+        if (!b || b.length !== 4) return a;
+        if (!a) return [...b];
+        return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
       }, null);
-      const [minLon, minLat, maxLon, maxLat] = (union ?? q.bbox.split(',')).map(Number);
-      map.current?.fitBounds([[minLon, minLat], [maxLon, maxLat]], { padding: 60, duration: 800 });
+      if (!restoringRef.current) {
+        const [minLon, minLat, maxLon, maxLat] = (union ?? q.bbox.split(',')).map(Number);
+        map.current?.fitBounds([[minLon, minLat], [maxLon, maxLat]], { padding: 60, duration: 800 });
+      }
       return r;
     } finally {
       setBusy(null);
@@ -244,7 +249,7 @@ export default function App() {
     map.current?.setFilter('fp-sel', ['==', ['get', 'id'], id]);
     const f = (resultSet ?? results)?.features.find(x => x.properties.id === id);
     const bb = f?.properties.bbox;
-    if (bb?.length === 4) {
+    if (bb?.length === 4 && !restoringRef.current) {
       map.current?.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 100, duration: 600 });
     }
   }
@@ -317,6 +322,7 @@ export default function App() {
   }
 
   function updatePermalink() {
+    if (restoringRef.current) return;
     const m = map.current;
     if (!m) return;
     const c = m.getCenter();
@@ -363,8 +369,8 @@ export default function App() {
       });
 
       const handleClick = (e: maplibregl.MapMouseEvent) => {
-        const { mode: currentMode } = stateRef.current;
-        if (currentMode === 'draw') {
+        const { mode: currentMode, aoiClosed: closed } = stateRef.current;
+        if (currentMode === 'draw' && !closed) {
           const point: [number, number] = [e.lngLat.lng, e.lngLat.lat];
           setAoiPoints(prev => [...prev, point]);
         } else if (currentMode === 'measure') {
@@ -406,16 +412,35 @@ export default function App() {
         m.addLayer({ id: 'measure-points', type: 'circle', source: 'measure', paint: { 'circle-radius': 4, 'circle-color': '#3fb950' } });
 
         if (url.query) {
-          runSearch(url.query).then(r => {
+          restoringRef.current = true;
+          (async () => {
+            const r = await runSearch(url.query);
             if (r && url.selected) {
               selectItem(url.selected, r);
               if (url.intent) {
-                void runCompose(url.selected, url.intent);
+                await runCompose(url.selected, url.intent);
               } else {
-                void runPreview(url.selected);
+                await runPreview(url.selected);
               }
             }
-          });
+            if (url.overlays.length) {
+              const existing = new Set(url.overlays.filter(id => m.getLayer(id)));
+              setOverlays(prev => {
+                const ordered = url.overlays
+                  .filter(id => existing.has(id))
+                  .map(id => prev.find(o => o.id === id))
+                  .filter((o): o is OverlayState => Boolean(o));
+                const rest = prev.filter(o => !existing.has(o.id));
+                const next = [...ordered, ...rest];
+                applyOverlayOrder(next.map(o => o.id));
+                return next;
+              });
+            }
+            restoringRef.current = false;
+            if (url.lng && url.lat && url.zoom) {
+              m.jumpTo({ center: [Number(url.lng), Number(url.lat)], zoom: Number(url.zoom) });
+            }
+          })();
         }
       });
 
@@ -466,7 +491,10 @@ export default function App() {
   }
 
   function closeAoi() {
-    if (aoiPoints.length >= 3) setAoiClosed(true);
+    if (aoiPoints.length >= 3) {
+      setAoiClosed(true);
+      setMode('none');
+    }
   }
 
   function clearAoi() {
@@ -534,9 +562,9 @@ export default function App() {
                   className={`card ${selected === p.id ? 'selected' : ''}`}
                   onClick={() => selectItem(p.id)}
                   onKeyDown={e => {
-                    if (e.key === 'Enter') selectItem(p.id);
-                    else if (e.key === 'ArrowDown') { e.preventDefault(); focusResultCard(i + 1); }
-                    else if (e.key === 'ArrowUp') { e.preventDefault(); focusResultCard(i - 1); }
+                    if (e.key === 'Enter') { e.stopPropagation(); selectItem(p.id); }
+                    else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); focusResultCard(i + 1); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); focusResultCard(i - 1); }
                   }}
                   aria-label={`${p.platform} ${p.datetime.slice(0, 10)}`}
                 >
@@ -680,7 +708,7 @@ export default function App() {
           <a href="https://co.linkedin.com/in/jofre-manchola" target="_blank" rel="noopener">Jofre Manchola · LinkedIn</a>
         </div>
       </aside>
-      <div id="map" ref={mapEl} role="application" aria-label="Mapa" />
+      <div id="map" ref={mapEl} role="application" aria-label="Mapa" tabIndex={0} />
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{busy ? `Cargando: ${busy}` : ''}</div>
     </div>
   );
