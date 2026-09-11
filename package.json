@@ -5,7 +5,7 @@
   "description": "An AI harness (agents, skills, tools, hooks) and Mirador, a GIS viewer over Vantor Hub built with it. Talk material for Codefest Ad Astra 2026.",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.2.0",
+  "packageManager": "pnpm@10.34.5",
   "engines": {
     "node": ">=22"
   },

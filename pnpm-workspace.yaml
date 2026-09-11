@@ -21,5 +21,10 @@ blockExoticSubdeps: true
 # unless the package is approved here. Historically the primary malware vector.
 # Add entries only for packages that genuinely need a native build step, and
 # only after checking why.
+#
+# Both spellings are kept deliberately: pnpm 12 reads `allowBuilds`; pnpm 10
+# (what Vercel's corepack resolves cleanly) reads `onlyBuiltDependencies`.
 allowBuilds:
   esbuild: true
+onlyBuiltDependencies:
+  - esbuild
