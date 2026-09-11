@@ -1,5 +1,6 @@
 {
-  "buildCommand": "pnpm build",
+  "installCommand": "npx --yes pnpm@12.2.0 install",
+  "buildCommand": "npx --yes pnpm@12.2.0 build",
   "outputDirectory": "dist",
   "functions": {
     "api/**/*.ts": {
