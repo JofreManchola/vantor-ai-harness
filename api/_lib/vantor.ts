@@ -8,8 +8,7 @@
  *  - the key never leaves the server: responses carry PNG/JSON only.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { fromArrayBuffer, fromUrl, type GeoTIFFImage } from 'geotiff';
 import { PNG } from 'pngjs';
 
@@ -21,12 +20,14 @@ const authHeaders = () => ({ 'maxar-api-key': process.env.VANTOR_API_KEY as stri
 
 export const API = 'https://api.maxar.com';
 
-// Fixtures live at the repo root. cwd differs between vitest (api/), the dev
-// server (repo root) and Vercel (project root with includeFiles), so probe both.
+// Fixtures live at the repo root; vercel.json includeFiles ships them into
+// each function bundle where cwd is the task root. cwd differs between vitest
+// (api/), the dev server and Vercel, so probe a few candidate locations.
 const FIXTURE_DIR = [
-  join(process.cwd(), 'fixtures', 'vantor'),
-  join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures', 'vantor'),
-].find(existsSync) as string;
+  join(process.cwd(), 'fixtures', 'vantor'),           // Vercel + repo-root runs
+  join(process.cwd(), '..', 'fixtures', 'vantor'),     // vitest from api/
+  join(process.cwd(), '..', '..', 'fixtures', 'vantor'),
+].find(existsSync) ?? join(process.cwd(), 'fixtures', 'vantor');
 
 export function fixtureText(name: string): string {
   return readFileSync(join(FIXTURE_DIR, name), 'utf8');
