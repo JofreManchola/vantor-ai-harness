@@ -75,7 +75,7 @@ function writeUrlParams(state: {
   overlays: string[];
 }) {
   const p = new URLSearchParams();
-  if (state.query && state.query !== DEFAULT_QUERY) p.set('q', state.query);
+  if (state.query) p.set('q', state.query);
   if (state.selected) p.set('sel', state.selected);
   if (state.intent) p.set('intent', state.intent);
   p.set('lat', String(state.lat));
@@ -388,14 +388,12 @@ export default function App() {
       };
 
       const handleDblClick = (e: maplibregl.MapMouseEvent) => {
-        if (stateRef.current.mode === 'draw') {
+        const { mode: currentMode, aoiClosed: closed, aoiPoints: points } = stateRef.current;
+        if (currentMode === 'draw' && !closed && points.length > 2) {
           e.preventDefault();
-          setAoiPoints(prev => {
-            if (prev.length > 2) {
-              setAoiClosed(true);
-            }
-            return prev.length > 0 ? prev.slice(0, -1) : prev;
-          });
+          setAoiPoints(prev => (prev.length > 0 ? prev.slice(0, -1) : prev));
+          setAoiClosed(true);
+          setMode('none');
         }
       };
 
@@ -414,31 +412,38 @@ export default function App() {
         if (url.query) {
           restoringRef.current = true;
           (async () => {
-            const r = await runSearch(url.query);
-            if (r && url.selected) {
-              selectItem(url.selected, r);
-              if (url.intent) {
-                await runCompose(url.selected, url.intent);
-              } else {
-                await runPreview(url.selected);
+            try {
+              const r = await runSearch(url.query);
+              if (r && url.selected) {
+                selectItem(url.selected, r);
+                const wantsPreview = url.overlays.includes('preview');
+                const wantsCompose = url.overlays.includes('compose') && url.intent;
+                const fallbackPreview = !url.intent;
+                if (wantsPreview || (!wantsCompose && fallbackPreview)) {
+                  await runPreview(url.selected);
+                }
+                if (wantsCompose || (!wantsPreview && !fallbackPreview)) {
+                  await runCompose(url.selected, url.intent);
+                }
+                if (url.overlays.length) {
+                  const existing = new Set(url.overlays.filter(id => m.getLayer(id)));
+                  setOverlays(prev => {
+                    const ordered = url.overlays
+                      .filter(id => existing.has(id))
+                      .map(id => prev.find(o => o.id === id))
+                      .filter((o): o is OverlayState => Boolean(o));
+                    const rest = prev.filter(o => !existing.has(o.id));
+                    const next = [...ordered, ...rest];
+                    applyOverlayOrder(next.map(o => o.id));
+                    return next;
+                  });
+                }
               }
-            }
-            if (url.overlays.length) {
-              const existing = new Set(url.overlays.filter(id => m.getLayer(id)));
-              setOverlays(prev => {
-                const ordered = url.overlays
-                  .filter(id => existing.has(id))
-                  .map(id => prev.find(o => o.id === id))
-                  .filter((o): o is OverlayState => Boolean(o));
-                const rest = prev.filter(o => !existing.has(o.id));
-                const next = [...ordered, ...rest];
-                applyOverlayOrder(next.map(o => o.id));
-                return next;
-              });
-            }
-            restoringRef.current = false;
-            if (url.lng && url.lat && url.zoom) {
-              m.jumpTo({ center: [Number(url.lng), Number(url.lat)], zoom: Number(url.zoom) });
+            } finally {
+              restoringRef.current = false;
+              if (url.lng && url.lat && url.zoom) {
+                m.jumpTo({ center: [Number(url.lng), Number(url.lat)], zoom: Number(url.zoom) });
+              }
             }
           })();
         }
@@ -471,12 +476,13 @@ export default function App() {
     function onKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement;
       const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
+      const interactive = target.tagName === 'BUTTON' || target.tagName === 'A';
       if (e.key === '/' && !typing) {
         e.preventDefault();
         queryInputRef.current?.focus();
       } else if (e.key === 'Escape') {
         setMode('none');
-      } else if (e.key === 'Enter' && !typing) {
+      } else if (e.key === 'Enter' && !typing && !interactive) {
         void runSearch();
       }
     }
