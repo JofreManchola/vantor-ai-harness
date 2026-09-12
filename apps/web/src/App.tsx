@@ -23,10 +23,14 @@ interface UrlState {
   hasQuery: boolean;
   selected: string;
   intent: string;
+  appliedIntent: string;
   lat: string | null;
   lng: string | null;
   zoom: string | null;
   overlays: string[];
+  baseOpacity: number;
+  footprintsOpacity: number;
+  overlayOpacities: Record<string, number>;
 }
 
 function haversineKm(a: [number, number], b: [number, number]): number {
@@ -55,15 +59,25 @@ function downloadJson(data: unknown, filename: string) {
 
 function readUrlParams(): UrlState {
   const p = new URLSearchParams(window.location.search);
+  const overlays = p.get('ov')?.split(',').filter(Boolean) ?? [];
+  const overlayOpacities = overlays.reduce<Record<string, number>>((acc, id) => {
+    const v = p.get(`op_${id}`);
+    if (v !== null) acc[id] = Number(v);
+    return acc;
+  }, {});
   return {
     query: p.has('q') ? (p.get('q') ?? '') : DEFAULT_QUERY,
     hasQuery: p.has('q'),
     selected: p.get('sel') ?? '',
     intent: p.get('intent') ?? '',
+    appliedIntent: p.get('applied') ?? '',
     lat: p.get('lat'),
     lng: p.get('lng'),
     zoom: p.get('zoom'),
-    overlays: p.get('ov')?.split(',').filter(Boolean) ?? [],
+    overlays,
+    baseOpacity: p.has('bo') ? Number(p.get('bo')) : 1,
+    footprintsOpacity: p.has('fo') ? Number(p.get('fo')) : 1,
+    overlayOpacities,
   };
 }
 
@@ -71,19 +85,26 @@ function writeUrlParams(state: {
   query: string;
   selected: string | null;
   intent: string;
+  appliedIntent: string;
   lat: number;
   lng: number;
   zoom: number;
-  overlays: string[];
+  baseOpacity: number;
+  footprintsOpacity: number;
+  overlays: { id: string; opacity: number }[];
 }) {
   const p = new URLSearchParams();
   p.set('q', state.query);
   if (state.selected) p.set('sel', state.selected);
   if (state.intent) p.set('intent', state.intent);
+  if (state.appliedIntent) p.set('applied', state.appliedIntent);
   p.set('lat', String(state.lat));
   p.set('lng', String(state.lng));
   p.set('zoom', String(state.zoom));
-  if (state.overlays.length) p.set('ov', state.overlays.join(','));
+  p.set('bo', String(state.baseOpacity));
+  p.set('fo', String(state.footprintsOpacity));
+  if (state.overlays.length) p.set('ov', state.overlays.map(o => o.id).join(','));
+  state.overlays.forEach(o => p.set(`op_${o.id}`, String(o.opacity)));
   const qs = p.toString();
   const path = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
   window.history.replaceState({}, '', path);
@@ -115,15 +136,16 @@ export default function App() {
   const [footprintsOpacity, setFootprintsOpacity] = useState(1);
   const [overlays, setOverlays] = useState<OverlayState[]>([]);
   const restoringRef = useRef(false);
+  const urlOverlayOpacitiesRef = useRef<Record<string, number>>({});
 
   const stateRef = useRef({
-    query, selected, intent, appliedIntent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
+    query, selected, intent, appliedIntent, overlays, baseOpacity, footprintsOpacity, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
   });
   useEffect(() => {
     stateRef.current = {
-      query, selected, intent, appliedIntent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
+      query, selected, intent, appliedIntent, overlays, baseOpacity, footprintsOpacity, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
     };
-  }, [query, selected, intent, appliedIntent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance]);
+  }, [query, selected, intent, appliedIntent, overlays, baseOpacity, footprintsOpacity, mode, aoiPoints, aoiClosed, measurePoints, measureDistance]);
 
   const applyOverlayOrder = useCallback((order: string[]) => {
     const m = map.current;
@@ -198,17 +220,19 @@ export default function App() {
     const coords: [[number, number], [number, number], [number, number], [number, number]] = [
       [bounds[0], bounds[3]], [bounds[2], bounds[3]], [bounds[2], bounds[1]], [bounds[0], bounds[1]],
     ];
+    const opacity = urlOverlayOpacitiesRef.current[id] ?? 0.9;
     if (m.getSource(id)) {
       (m.getSource(id) as maplibregl.ImageSource).updateImage({ url, coordinates: coords });
+      m.setPaintProperty(id, 'raster-opacity', opacity);
     } else {
       m.addSource(id, { type: 'image', url, coordinates: coords });
-      m.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.9, 'raster-fade-duration': 0 } });
+      m.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opacity, 'raster-fade-duration': 0 } });
     }
     setOverlays(prev => {
       const exists = prev.find(o => o.id === id);
       const next = exists
-        ? prev.map(o => (o.id === id ? { ...o, label } : o))
-        : [...prev, { id, label, opacity: 0.9 }];
+        ? prev.map(o => (o.id === id ? { ...o, label, opacity } : o))
+        : [...prev, { id, label, opacity }];
       applyOverlayOrder(next.map(o => o.id));
       return next;
     });
@@ -268,7 +292,6 @@ export default function App() {
   async function runPreview(item?: string) {
     const id = item ?? selected;
     if (!id) return;
-    setAppliedIntent('');
     setBusy('preview');
     try {
       const o = await fetchPreview(id);
@@ -350,20 +373,27 @@ export default function App() {
     writeUrlParams({
       query: stateRef.current.query,
       selected: stateRef.current.selected,
-      intent: stateRef.current.appliedIntent,
+      intent: stateRef.current.intent,
+      appliedIntent: stateRef.current.appliedIntent,
       lat: c.lat,
       lng: c.lng,
       zoom: m.getZoom(),
-      overlays: stateRef.current.overlays.map(o => o.id),
+      baseOpacity: stateRef.current.baseOpacity,
+      footprintsOpacity: stateRef.current.footprintsOpacity,
+      overlays: stateRef.current.overlays,
     });
   }
 
   useEffect(() => {
     let cancelled = false;
     const url = readUrlParams();
+    urlOverlayOpacitiesRef.current = url.overlayOpacities;
     setQuery(url.query);
-    if (url.intent) { setIntent(url.intent); setAppliedIntent(url.intent); }
+    if (url.intent) setIntent(url.intent);
+    if (url.appliedIntent) setAppliedIntent(url.appliedIntent);
     if (url.selected) setSelected(url.selected);
+    setBaseOpacity(url.baseOpacity);
+    setFootprintsOpacity(url.footprintsOpacity);
 
     getHealth().then(h => {
       if (cancelled) return;
@@ -430,6 +460,11 @@ export default function App() {
         m.addLayer({ id: 'measure-line', type: 'line', source: 'measure', paint: { 'line-color': '#3fb950', 'line-width': 2, 'line-dasharray': [2, 2] } });
         m.addLayer({ id: 'measure-points', type: 'circle', source: 'measure', paint: { 'circle-radius': 4, 'circle-color': '#3fb950' } });
 
+        m.setPaintProperty('basemap', 'raster-opacity', url.baseOpacity);
+        m.setPaintProperty('fp-fill', 'fill-opacity', url.footprintsOpacity);
+        m.setPaintProperty('fp-line', 'line-opacity', url.footprintsOpacity);
+        m.setPaintProperty('fp-sel', 'line-opacity', url.footprintsOpacity);
+
         if (url.hasQuery) {
           restoringRef.current = true;
           (async () => {
@@ -441,8 +476,8 @@ export default function App() {
                 if (url.overlays.includes('preview')) {
                   restorations.push(runPreview(url.selected).catch(() => undefined));
                 }
-                if (url.overlays.includes('compose') && url.intent) {
-                  restorations.push(runCompose(url.selected, url.intent).catch(() => undefined));
+                if (url.overlays.includes('compose') && url.appliedIntent) {
+                  restorations.push(runCompose(url.selected, url.appliedIntent).catch(() => undefined));
                 }
                 await Promise.all(restorations);
                 if (url.overlays.length) {
