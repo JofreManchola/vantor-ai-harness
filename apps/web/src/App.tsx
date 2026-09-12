@@ -55,7 +55,7 @@ function downloadJson(data: unknown, filename: string) {
 function readUrlParams(): UrlState {
   const p = new URLSearchParams(window.location.search);
   return {
-    query: p.get('q') ?? '',
+    query: p.has('q') ? (p.get('q') ?? '') : DEFAULT_QUERY,
     selected: p.get('sel') ?? '',
     intent: p.get('intent') ?? '',
     lat: p.get('lat'),
@@ -75,7 +75,7 @@ function writeUrlParams(state: {
   overlays: string[];
 }) {
   const p = new URLSearchParams();
-  if (state.query) p.set('q', state.query);
+  p.set('q', state.query);
   if (state.selected) p.set('sel', state.selected);
   if (state.intent) p.set('intent', state.intent);
   p.set('lat', String(state.lat));
@@ -246,6 +246,10 @@ export default function App() {
 
   function selectItem(id: string, resultSet?: CatalogResult) {
     setSelected(id);
+    removeOverlayLayer('preview');
+    removeOverlayLayer('compose');
+    setRecipe(null);
+    setLastOverlay(null);
     map.current?.setFilter('fp-sel', ['==', ['get', 'id'], id]);
     const f = (resultSet ?? results)?.features.find(x => x.properties.id === id);
     const bb = f?.properties.bbox;
@@ -280,6 +284,14 @@ export default function App() {
     } finally {
       setBusy(null);
     }
+  }
+
+  function removeOverlayLayer(id: string) {
+    const m = map.current;
+    if (!m) return;
+    if (m.getLayer(id)) m.removeLayer(id);
+    if (m.getSource(id)) m.removeSource(id);
+    setOverlays(prev => prev.filter(o => o.id !== id));
   }
 
   function setLayerOpacity(id: string, opacity: number) {
@@ -416,13 +428,10 @@ export default function App() {
               const r = await runSearch(url.query);
               if (r && url.selected) {
                 selectItem(url.selected, r);
-                const wantsPreview = url.overlays.includes('preview');
-                const wantsCompose = url.overlays.includes('compose') && url.intent;
-                const fallbackPreview = !url.intent;
-                if (wantsPreview || (!wantsCompose && fallbackPreview)) {
+                if (url.overlays.includes('preview')) {
                   await runPreview(url.selected);
                 }
-                if (wantsCompose || (!wantsPreview && !fallbackPreview)) {
+                if (url.overlays.includes('compose') && url.intent) {
                   await runCompose(url.selected, url.intent);
                 }
                 if (url.overlays.length) {
@@ -529,6 +538,7 @@ export default function App() {
           </span>
         </div>
         <p className="note">Lenguaje natural → Discovery STAC → procesamiento IPE. La API key nunca sale del servidor.</p>
+        <p className="note">Atajos: <kbd>/</kbd> enfocar búsqueda, <kbd>Enter</kbd> ejecutar, <kbd>Esc</kbd> salir del modo, <kbd>↑</kbd><kbd>↓</kbd> entre resultados.</p>
 
         <h2>1 · Descubrir</h2>
         <div className="row">
@@ -552,12 +562,14 @@ export default function App() {
           </p>
         )}
 
+        <div className="row">
+          <button onClick={exportMetadata} className="secondary" aria-label="Exportar resultados como GeoJSON">Exportar GeoJSON</button>
+          {!results && <span className="note">No hay resultados para exportar.</span>}
+        </div>
+
         {results && (
           <>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <h2>2 · Seleccionar — {results.features.length} candidatos {results.source === 'fixture' && <span className="badge fixtures">fixture</span>}</h2>
-              <button onClick={exportMetadata} className="secondary" aria-label="Exportar resultados como GeoJSON">Exportar GeoJSON</button>
-            </div>
+            <h2>2 · Seleccionar — {results.features.length} candidatos {results.source === 'fixture' && <span className="badge fixtures">fixture</span>}</h2>
             {results.features.map((f, i) => {
               const p = f.properties;
               return (
