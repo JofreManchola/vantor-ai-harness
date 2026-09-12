@@ -7,6 +7,8 @@ Talk material for **Codefest Ad Astra 2026** (Universidad de los Andes + Fuerza 
 Colombiana): *"¿Y si la IA pudiera ver la tierra, más allá del Prompt? Arquitectura de un AI Harness
 Robusto usando Vantor Hub"*.
 
+[Watch the talk from the start of this presentation](https://www.youtube.com/live/XicYEgF417o?si=OBgOjnT7oSwCm0Mv&t=3117).
+
 ## The idea
 
 A prompt does not see anything. Seeing the Earth requires a chain:
