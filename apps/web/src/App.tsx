@@ -20,6 +20,7 @@ interface OverlayState {
 
 interface UrlState {
   query: string;
+  hasQuery: boolean;
   selected: string;
   intent: string;
   lat: string | null;
@@ -56,6 +57,7 @@ function readUrlParams(): UrlState {
   const p = new URLSearchParams(window.location.search);
   return {
     query: p.has('q') ? (p.get('q') ?? '') : DEFAULT_QUERY,
+    hasQuery: p.has('q'),
     selected: p.get('sel') ?? '',
     intent: p.get('intent') ?? '',
     lat: p.get('lat'),
@@ -221,6 +223,8 @@ export default function App() {
     setSelected(null);
     setRecipe(null);
     setLastOverlay(null);
+    removeOverlayLayer('preview');
+    removeOverlayLayer('compose');
     try {
       const q = await nl2query(text);
       setParams(q);
@@ -352,7 +356,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     const url = readUrlParams();
-    if (url.query) setQuery(url.query);
+    setQuery(url.query);
     if (url.intent) setIntent(url.intent);
     if (url.selected) setSelected(url.selected);
 
@@ -421,7 +425,7 @@ export default function App() {
         m.addLayer({ id: 'measure-line', type: 'line', source: 'measure', paint: { 'line-color': '#3fb950', 'line-width': 2, 'line-dasharray': [2, 2] } });
         m.addLayer({ id: 'measure-points', type: 'circle', source: 'measure', paint: { 'circle-radius': 4, 'circle-color': '#3fb950' } });
 
-        if (url.query) {
+        if (url.hasQuery) {
           restoringRef.current = true;
           (async () => {
             try {
