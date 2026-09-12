@@ -1,7 +1,9 @@
 # Evento: Codefest Ad Astra 2026
 
 > Información recopilada de https://sistemas.uniandes.edu.co/codefest/2026/ y de búsquedas web sobre
-> ediciones anteriores. Última actualización: 2026-09-10.
+> ediciones anteriores. Última actualización: 2026-09-11.
+
+**Grabación:** [ver desde el inicio de mi charla](https://www.youtube.com/live/XicYEgF417o?si=OBgOjnT7oSwCm0Mv&t=3117).
 
 ## Qué es
 
@@ -153,6 +155,7 @@ para el reto.
 - YouTube, Ciclo de Conferencias Virtuales Día 2: https://www.youtube.com/watch?v=1hCMyJaTd7E
 - YouTube, Ciclo de Conferencias Virtuales Día 3: https://www.youtube.com/watch?v=HA5B18F46VE
 - YouTube, Ciclo de Conferencias Virtuales Día 4: https://www.youtube.com/watch?v=jf2-G--7ouc
+- YouTube, Ciclo de Conferencias Virtuales Día 5 (desde el inicio de mi charla): https://www.youtube.com/live/XicYEgF417o?si=OBgOjnT7oSwCm0Mv&t=3117
 - Docs Maxar: https://developers.maxar.com/docs/
 - Nota de prensa edición 2024: https://ingenieria.uniandes.edu.co/es/noticias/uniandinos-ganan-codefest-2024
 - Nota de prensa edición 2023: https://sistemas.uniandes.edu.co/es/inicio/noticias/codefest-ad-astra-2023-maraton-de-programacion-que-impulsa-soluciones-tecnologicas-innovadoras-para-proteger-la-amazonia
