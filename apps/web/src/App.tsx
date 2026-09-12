@@ -137,6 +137,7 @@ export default function App() {
   const [overlays, setOverlays] = useState<OverlayState[]>([]);
   const restoringRef = useRef(false);
   const urlOverlayOpacitiesRef = useRef<Record<string, number>>({});
+  const overlayRequestGen = useRef(0);
 
   const stateRef = useRef({
     query, selected, intent, appliedIntent, overlays, baseOpacity, footprintsOpacity, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
@@ -243,6 +244,7 @@ export default function App() {
 
   const runSearch = useCallback(async (overrideQuery?: string): Promise<CatalogResult | null> => {
     const text = overrideQuery ?? query;
+    overlayRequestGen.current += 1;
     setBusy('search');
     setResults(null);
     setSelected(null);
@@ -275,6 +277,7 @@ export default function App() {
   }, [query]);
 
   function selectItem(id: string, resultSet?: CatalogResult) {
+    overlayRequestGen.current += 1;
     setSelected(id);
     setAppliedIntent('');
     removeOverlayLayer('preview');
@@ -292,9 +295,11 @@ export default function App() {
   async function runPreview(item?: string) {
     const id = item ?? selected;
     if (!id) return;
+    const requestGen = ++overlayRequestGen.current;
     setBusy('preview');
     try {
       const o = await fetchPreview(id);
+      if (requestGen !== overlayRequestGen.current) return;
       setOverlay('preview', o.url, o.bounds, 'Vista previa');
       setLastOverlay({ label: 'La vista previa', source: o.source });
     } finally {
@@ -306,9 +311,11 @@ export default function App() {
     const id = item ?? selected;
     const t = text ?? intent;
     if (!id || !t.trim()) return;
+    const requestGen = ++overlayRequestGen.current;
     setBusy('compose');
     try {
       const o = await fetchCompose(id, t);
+      if (requestGen !== overlayRequestGen.current) return;
       setRecipe(o.recipe);
       setAppliedIntent(t);
       setOverlay('compose', o.url, o.bounds, 'Composición');
@@ -545,7 +552,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [runSearch]);
 
-  useEffect(() => { updatePermalink(); }, [query, selected, intent, overlays]);
+  useEffect(() => { updatePermalink(); }, [query, selected, intent, appliedIntent, overlays, baseOpacity, footprintsOpacity]);
 
   function toggleMode(next: MapMode) {
     setMode(prev => (prev === next ? 'none' : next));
