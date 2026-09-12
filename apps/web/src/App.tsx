@@ -98,6 +98,7 @@ export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [query, setQuery] = useState(DEFAULT_QUERY);
   const [intent, setIntent] = useState('');
+  const [appliedIntent, setAppliedIntent] = useState('');
   const [params, setParams] = useState<QueryParams | null>(null);
   const [results, setResults] = useState<CatalogResult | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -116,13 +117,13 @@ export default function App() {
   const restoringRef = useRef(false);
 
   const stateRef = useRef({
-    query, selected, intent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
+    query, selected, intent, appliedIntent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
   });
   useEffect(() => {
     stateRef.current = {
-      query, selected, intent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
+      query, selected, intent, appliedIntent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance,
     };
-  }, [query, selected, intent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance]);
+  }, [query, selected, intent, appliedIntent, overlays, mode, aoiPoints, aoiClosed, measurePoints, measureDistance]);
 
   const applyOverlayOrder = useCallback((order: string[]) => {
     const m = map.current;
@@ -223,6 +224,7 @@ export default function App() {
     setSelected(null);
     setRecipe(null);
     setLastOverlay(null);
+    setAppliedIntent('');
     removeOverlayLayer('preview');
     removeOverlayLayer('compose');
     try {
@@ -250,6 +252,7 @@ export default function App() {
 
   function selectItem(id: string, resultSet?: CatalogResult) {
     setSelected(id);
+    setAppliedIntent('');
     removeOverlayLayer('preview');
     removeOverlayLayer('compose');
     setRecipe(null);
@@ -265,6 +268,7 @@ export default function App() {
   async function runPreview(item?: string) {
     const id = item ?? selected;
     if (!id) return;
+    setAppliedIntent('');
     setBusy('preview');
     try {
       const o = await fetchPreview(id);
@@ -283,6 +287,7 @@ export default function App() {
     try {
       const o = await fetchCompose(id, t);
       setRecipe(o.recipe);
+      setAppliedIntent(t);
       setOverlay('compose', o.url, o.bounds, 'Composición');
       setLastOverlay({ label: 'La composición', source: o.source });
     } finally {
@@ -345,7 +350,7 @@ export default function App() {
     writeUrlParams({
       query: stateRef.current.query,
       selected: stateRef.current.selected,
-      intent: stateRef.current.intent,
+      intent: stateRef.current.appliedIntent,
       lat: c.lat,
       lng: c.lng,
       zoom: m.getZoom(),
@@ -357,7 +362,7 @@ export default function App() {
     let cancelled = false;
     const url = readUrlParams();
     setQuery(url.query);
-    if (url.intent) setIntent(url.intent);
+    if (url.intent) { setIntent(url.intent); setAppliedIntent(url.intent); }
     if (url.selected) setSelected(url.selected);
 
     getHealth().then(h => {
@@ -432,12 +437,14 @@ export default function App() {
               const r = await runSearch(url.query);
               if (r && url.selected) {
                 selectItem(url.selected, r);
+                const restorations: Promise<void>[] = [];
                 if (url.overlays.includes('preview')) {
-                  await runPreview(url.selected);
+                  restorations.push(runPreview(url.selected).catch(() => undefined));
                 }
                 if (url.overlays.includes('compose') && url.intent) {
-                  await runCompose(url.selected, url.intent);
+                  restorations.push(runCompose(url.selected, url.intent).catch(() => undefined));
                 }
+                await Promise.all(restorations);
                 if (url.overlays.length) {
                   const existing = new Set(url.overlays.filter(id => m.getLayer(id)));
                   setOverlays(prev => {
